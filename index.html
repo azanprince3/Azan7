@@ -1,0 +1,356 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>ProTube - Pakistan Trending</title>  
+    <style>  
+        /* General Style */  
+        body {  
+            font-family: Arial, sans-serif;  
+            background-color: #f9f9f9;  
+            margin: 0;  
+            padding: 0;  
+            color: #333;  
+        }  /* Header (YouTube Style) */  
+    header {  
+        display: flex;  
+        justify-content: space-between;  
+        align-items: center;  
+        background-color: #ff0000;  
+        padding: 10px 20px;  
+    }  
+
+    .logo img {  
+        height: 50px;  
+    }  
+
+    .search-bar {  
+        display: none;  
+        flex-direction: column;  
+        align-items: center;  
+    }  
+
+    #search-input {  
+        padding: 8px;  
+        width: 300px;  
+        font-size: 16px;  
+        margin-bottom: 5px;  
+    }  
+
+    #search-btn {  
+        padding: 8px;  
+        background-color: white;  
+        border: none;  
+        cursor: pointer;  
+        font-size: 16px;  
+    }  
+
+    #search-icon {  
+        font-size: 20px;  
+        cursor: pointer;  
+        color: white;  
+    }  
+
+    /* Search Suggestions */  
+    #suggestions {  
+        background-color: white;  
+        border: 1px solid #ddd;  
+        max-height: 150px;  
+        overflow-y: auto;  
+        width: 300px;  
+        display: none;  
+        position: absolute;  
+        top: 70px;  
+    }  
+
+    .suggestion {  
+        padding: 10px;  
+        cursor: pointer;  
+        border-bottom: 1px solid #ddd;  
+    }  
+
+    .suggestion:hover {  
+        background-color: #f0f0f0;  
+    }  
+
+    /* Main Layout */  
+    main {  
+        padding: 20px;  
+        max-width: 1200px;  
+        margin: 0 auto;  
+        text-align: center; /* Centered content */  
+    }  
+
+    /* Video Grid */  
+    #video-display {  
+        display: grid;  
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));  
+        gap: 15px;  
+    }  
+
+    .video-item {  
+        background-color: white;  
+        padding: 10px;  
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);  
+        border-radius: 8px;  
+        cursor: pointer;  
+        transition: transform 0.2s;  
+        border: 1px solid #ddd;  
+        text-align: center;  
+    }  
+
+    .video-item:hover {  
+        transform: scale(1.05);  
+    }  
+
+    .video-item img {  
+        width: 100%;  
+        border-radius: 8px;  
+    }  
+
+    .video-item h3 {  
+        font-size: 16px;  
+        color: #333;  
+        margin-top: 10px;  
+        white-space: nowrap;  
+        overflow: hidden;  
+        text-overflow: ellipsis;  
+    }  
+
+    /* Share Button */  
+    .share-btn {  
+        margin-top: 10px;  
+        background-color: #ff0000;  
+        color: white;  
+        border: 2px solid red;  
+        border-radius: 8px;  
+        padding: 5px 10px;  
+        cursor: pointer;  
+        font-size: 14px;  
+    }  
+
+    /* Video Modal */  
+    #video-modal {  
+        position: fixed;  
+        top: 0;  
+        left: 0;  
+        width: 100%;  
+        height: 100vh;  
+        background-color: rgba(0, 0, 0, 0.5);  
+        display: none;  
+        z-index: 1;  
+    }  
+
+    #video-modal #video-player {  
+        position: relative;  
+        top: 50%;  
+        left: 50%;  
+        transform: translate(-50%, -50%);  
+        width: 90%;  
+        height: 50vh;  
+        background-color: white;  
+        padding: 15px;  
+        border-radius: 8px;  
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);  
+        border: 2px solid red;  
+    }  
+
+    /* Full-Screen Video Player */  
+    #video-player iframe {  
+        width: 100%;  
+        height: 80%;  
+        border-radius: 8px;  
+    }  
+
+    /* Video Title */  
+    #video-title {  
+        text-align: center;  
+        margin-top: 10px;  
+        font-size: 18px;  
+        color: #333;  
+        font-weight: bold;  
+    }  
+
+    /* Mobile Responsiveness */  
+    @media (max-width: 768px) {  
+        #search-input {  
+            width: 200px;  
+        }  
+
+        .video-item h3 {  
+            font-size: 14px;  
+        }  
+
+        #video-player iframe {  
+            height: 200px;  
+        }  
+    }  
+</style>
+
+</head>  
+<body>  <!-- Header -->  
+<header>  
+    <div class="logo">  
+        <img src="https://i.ibb.co/Dkvf6wj/1000060888-removebg-preview.png" alt="ProTube Logo">  
+    </div>  
+    <div class="search-bar" id="search-bar">  
+        <input type="text" id="search-input" placeholder="Search for videos...">  
+        <div id="suggestions"></div> <!-- Suggestions will appear here -->  
+        <button id="search-btn">Search</button>  
+    </div>  
+    <span id="search-icon">🔎</span>  
+</header>  
+
+<!-- Main Content -->  
+<main>  
+    <section id="video-display">  
+        <!-- Trending videos will be dynamically inserted here -->  
+    </section>  
+
+    <!-- Video Modal -->  
+    <div id="video-modal">  
+        <div id="video-player">  
+            <iframe id="player" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>  
+            <div id="video-title"></div> <!-- Video title will be displayed here -->  
+        </div>  
+    </div>  
+</main>  
+
+<script>  
+    const API_KEY = "AIzaSyAmiHJbZ4Html8yezQCnv3MQfg4YJy_uL0";  
+    const videoDisplay = document.getElementById('video-display');  
+    const videoModal = document.getElementById('video-modal');  
+    const player = document.getElementById('player');  
+    const videoTitleElement = document.getElementById('video-title');  
+    const searchIcon = document.getElementById('search-icon');  
+    const searchBar = document.getElementById('search-bar');  
+    const suggestions = document.getElementById('suggestions');  
+    const searchInput = document.getElementById('search-input');  
+
+    // Show search bar when search icon is clicked  
+    searchIcon.addEventListener('click', () => {  
+        searchBar.style.display = searchBar.style.display === 'none' ? 'flex' : 'none';  
+    });  
+
+    // Fetch trending videos every time the page loads  
+    window.onload = function() {  
+        getTrendingVideos();  
+    };  
+
+    async function getTrendingVideos() {  
+        const trendingUrl = https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&maxResults=10&regionCode=PK&key=${API_KEY};  
+        try {  
+            const response = await fetch(trendingUrl);  
+            const data = await response.json();  
+            displayVideos(data.items);  
+        } catch (error) {  
+            console.error("Error fetching trending videos:", error);  
+        }  
+    }  
+
+    document.getElementById('search-btn').addEventListener('click', () => {  
+        const query = document.getElementById('search-input').value;  
+        searchVideo(query);  
+    });  
+
+    async function searchVideo(query) {  
+        const searchUrl = https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&q=${query}&maxResults=10&key=${API_KEY};  
+        try {  
+            const response = await fetch(searchUrl);  
+            const data = await response.json();  
+            displayVideos(data.items);  
+        } catch (error) {  
+            console.error("Error searching videos:", error);  
+        }  
+    }  
+
+    function displayVideos(videos) {  
+        videoDisplay.innerHTML = ''; // Clear previous videos  
+
+        videos.forEach(video => {  
+            const videoElement = document.createElement('div');  
+            videoElement.classList.add('video-item');  
+
+            let videoId = video.id.videoId ? video.id.videoId : video.id; // Handle both search and trending cases  
+
+            videoElement.innerHTML = `  
+                <img src="${video.snippet.thumbnails.high.url}" alt="${video.snippet.title}">  
+                <h3>${video.snippet.title}</h3>  
+                <div class="share-btn" onclick="shareVideo('https://www.youtube.com/watch?v=${videoId}')">Share</div>  
+            `;  
+
+            videoElement.addEventListener('click', () => {  
+                playVideo(videoId, video.snippet.title);});
+
+                videoDisplay.appendChild(videoElement);
+            });
+        }
+
+        // Function to play video in modal
+        function playVideo(videoId, videoTitle) {
+            player.src = https://www.youtube.com/embed/${videoId}?autoplay=1;
+            videoTitleElement.innerText = videoTitle;
+            videoModal.style.display = 'block';
+        }
+
+        // Hide modal when clicking outside the video
+        videoModal.addEventListener('click', (e) => {
+            if (e.target === videoModal) {
+                videoModal.style.display = 'none';
+                player.src = ''; // Stop the video
+            }
+        });
+
+        // Function to share video
+        function shareVideo(videoUrl) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'ProTube Video',
+                    text: 'Check out this video!',
+                    url: videoUrl,
+                })
+                .then(() => console.log('Video shared successfully'))
+                .catch(error => console.error('Error sharing video:', error));
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                alert('Your browser does not support the sharing feature. Copy this link: ' + videoUrl);
+            }
+        }
+
+        // Function to handle search suggestions
+        searchInput.addEventListener('input', async () => {
+            const query = searchInput.value;
+
+            if (query.length > 2) {
+                const searchUrl = https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&q=${query}&maxResults=5&key=${API_KEY};
+                try {
+                    const response = await fetch(searchUrl);
+                    const data = await response.json();
+
+                    suggestions.innerHTML = ''; // Clear previous suggestions
+                    suggestions.style.display = 'block';
+
+                    data.items.forEach(item => {
+                        const suggestionElement = document.createElement('div');
+                        suggestionElement.classList.add('suggestion');
+                        suggestionElement.innerText = item.snippet.title;
+
+                        // Add click event to suggestion to search for it
+                        suggestionElement.addEventListener('click', () => {
+                            searchInput.value = item.snippet.title;
+                            suggestions.style.display = 'none'; // Hide suggestions
+                            searchVideo(item.snippet.title); // Trigger search
+                        });
+
+                        suggestions.appendChild(suggestionElement);
+                    });
+                } catch (error) {
+                    console.error("Error fetching suggestions:", error);
+                }
+            } else {
+                suggestions.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
